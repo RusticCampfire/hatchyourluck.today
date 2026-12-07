@@ -466,7 +466,22 @@ dialog::backdrop { background: #1b3127ad; }
 .dish-header h2 { margin: 4px 0 0; font: 400 2.15rem/1.05 var(--serif); letter-spacing: -.045em; }
 .close-button { width: 37px; height: 37px; border: 1px solid var(--line); border-radius: 8px; background: #eff1e6; color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .close-button:hover { background: #e2e8da; }
-#dish-canvas { display: block; width: min(100%, 251px, max(48px, 100dvh - 185px)); height: auto; margin: 10px auto 13px; }
+
+#egg-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: min(470px, 100dvh - 16px);
+}
+
+.dish-illustration {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin-block: clamp(4px, 1.3dvh, 12px);
+  container-type: size;
+}
+
+#dish-canvas { display: block; width: min(100cqw, 100cqh, 251px); height: auto; }
 .dish-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
 .dish-stats div { padding: 10px; border-radius: 8px; background: #ebefe3; }
 .dish-stats dt, .dish-caption { color: var(--muted); font-size: .75rem; }
