@@ -21,7 +21,13 @@
       </div>
       <section class="tray" id="tray" aria-label="Egg tray">
         <div class="tray-dish">
-          <span class="tray-clock" aria-hidden="true"><span class="tray-clock-dot"></span></span>
+          <span class="tray-clock" aria-hidden="true">
+            <span class="tray-clock-track">
+              <span class="tray-clock-half tray-clock-right"></span>
+              <span class="tray-clock-half tray-clock-left"></span>
+            </span>
+            <span class="tray-clock-dot"></span>
+          </span>
           <div class="tray-center">
             <p id="tray-status" role="status"></p>
             <button type="submit" class="primary-button" id="hatch-button" disabled>Hatch ’em!</button>

@@ -1,9 +1,3 @@
-@property --rim-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0turn;
-}
-
 :root {
   color-scheme: light;
   --paper: #fbf4e3;
@@ -147,14 +141,28 @@ h1 em { color: #a64d37; }
   pointer-events: none;
 }
 
-.tray-clock::before {
+.tray-clock-track {
   position: absolute;
   inset: calc(var(--rim-stroke) / -2);
   border-radius: 50%;
-  background: conic-gradient(#ca723d 0turn var(--rim-angle), #9a6c4130 var(--rim-angle) 1turn);
-  mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--rim-stroke) - .6px), #000 calc(100% - var(--rim-stroke)));
+  box-shadow: inset 0 0 0 var(--rim-stroke) #9a6c4130;
+}
+
+.tray-clock-half,
+.tray-clock-half::before {
+  position: absolute;
+  inset: 0;
+}
+
+.tray-clock-half::before {
+  border: var(--rim-stroke) solid #ca723d;
+  border-radius: 50%;
   content: "";
 }
+
+/* Rotate each colored half into the visible side of the rim. */
+.tray-clock-right, .tray-clock-left::before { clip-path: inset(0 0 0 50%); }
+.tray-clock-left, .tray-clock-right::before { clip-path: inset(0 50% 0 0); }
 
 .tray-clock-dot {
   position: absolute;
@@ -177,9 +185,11 @@ h1 em { color: #a64d37; }
 
 .tray[data-round="running"] .tray-clock,
 .tray[data-round="finished"] .tray-clock { visibility: visible; }
-.tray[data-round="running"] .tray-clock::before { animation: fill-rim var(--round-duration) linear both; }
+.tray[data-round="running"] .tray-clock-right::before { animation: fill-right-rim var(--round-duration) linear both; }
+.tray[data-round="running"] .tray-clock-left::before { animation: fill-left-rim var(--round-duration) linear both; }
 .tray[data-round="running"] .tray-clock-dot { visibility: visible; animation: follow-rim var(--round-duration) linear both; }
-.tray[data-round="finished"] .tray-clock::before { --rim-angle: 1turn; opacity: .8; }
+.tray[data-round="finished"] .tray-clock-track { opacity: .8; }
+.tray[data-round="finished"] .tray-clock-half::before { transform: rotate(.5turn); }
 
 .tray-center {
   position: absolute;
@@ -367,7 +377,16 @@ h1 em { color: #a64d37; }
   to { filter: grayscale(1); opacity: .62; transform: rotate(48deg) scale(.88); }
 }
 
-@keyframes fill-rim { from { --rim-angle: 0turn; } to { --rim-angle: 1turn; } }
+@keyframes fill-right-rim {
+  0% { transform: rotate(0); }
+  50%, 100% { transform: rotate(.5turn); }
+}
+
+@keyframes fill-left-rim {
+  0%, 50% { transform: rotate(0); }
+  100% { transform: rotate(.5turn); }
+}
+
 @keyframes follow-rim { from { transform: rotate(0); } to { transform: rotate(1turn); } }
 
 @keyframes result-arrives {
@@ -426,7 +445,7 @@ dialog::backdrop { background: #1b3127ad; }
 
 @media (prefers-reduced-motion: reduce) {
   .egg-shell, .egg-cap, .egg-sparks, .mini-dish, .tray-center { animation: none !important; }
-  .tray[data-round="running"] .tray-clock::before { animation-timing-function: steps(5, end); }
+  .tray[data-round="running"] .tray-clock-half::before { animation-timing-function: steps(3, end); }
   .tray-clock-dot { display: none; }
   .primary-button { transition: none; }
   .primary-button:active:not(:disabled) { transform: none; }
