@@ -1,27 +1,9 @@
-// Illustrative fixtures for the public UI preview.
-const samples = [
-  [true, 132, 0.63], [true, 98, 0.55], [true, 177, 0.74],
-  [true, 239, 0.82], [true, 124, 0.60], [true, 165, 0.71],
-  [true, 203, 0.78], [true, 88, 0.53], [true, 117, 0.59],
-  [true, 154, 0.68], [true, 211, 0.76], [true, 166, 0.67],
-  [true, 192, 0.80], [true, 76, 0.52], [true, 102, 0.62],
-  [true, 148, 0.64], [true, 221, 0.79], [true, 138, 0.66],
-  [true, 183, 0.73], [true, 108, 0.58], [true, 199, 0.72],
-  [false, 0, 0.00], [false, 12, 0.25], [false, 0, 0.00],
-  [false, 30, 0.46], [false, 8, 0.18], [false, 41, 0.43],
-  [false, 0, 0.00], [false, 23, 0.37], [false, 14, 0.30],
-  [false, 17, 0.33], [false, 52, 0.47], [false, 0, 0.00],
-  [false, 4, 0.12], [false, 27, 0.40], [false, 35, 0.45],
-].map(([hatched, population, efficiency], index) => ({
-  hatched,
-  population,
-  efficiency,
-  id: index + 1,
-}));
-
 export const EGG_COUNT = 12;
+export const ROUND_STEPS = 125;
+export const HATCH_POPULATION = 100;
+export const CRACK_POPULATION = 80;
 
-export function seededRandom(seed) {
+function seededRandom(seed) {
   let state = 2166136261;
   for (const character of seed) {
     state = Math.imul(state ^ character.codePointAt(0), 16777619) >>> 0;
@@ -34,12 +16,38 @@ export function seededRandom(seed) {
   };
 }
 
-export function sampleRound(seed) {
+function sigmoidHistory(start, end, midpoint, steepness, endAt = 1) {
+  const sigmoid = time => 1 / (1 + Math.exp(-steepness * (time - midpoint)));
+  const low = sigmoid(0);
+  const range = sigmoid(1) - low;
+
+  return Array.from({length: ROUND_STEPS + 1}, (_, step) => {
+    const time = Math.min(step / (ROUND_STEPS * endAt), 1);
+    const fraction = (sigmoid(time) - low) / range;
+    return Math.round(start + (end - start) * fraction);
+  });
+}
+
+export function generateRound(seed) {
   const random = seededRandom(seed);
-  const pool = samples.slice();
-  for (let index = 0; index < EGG_COUNT; index++) {
-    const pick = index + Math.floor(random() * (pool.length - index));
-    [pool[index], pool[pick]] = [pool[pick], pool[index]];
+  const between = (min, max) => min + random() * (max - min);
+  const hatchCount = 3 + Math.floor(random() * 3);
+  const extinctCount = 1 + Math.floor(random() * 2);
+
+  const histories = Array.from({length: EGG_COUNT}, (_, index) => {
+    const start = Math.round(between(8, 20));
+    if (index < hatchCount) {
+      return sigmoidHistory(start, between(145, 235), between(.32, .68), between(10, 17));
+    }
+    if (index < hatchCount + extinctCount) {
+      return sigmoidHistory(start, 0, between(.44, .68), between(10, 17), between(.65, .84));
+    }
+    return sigmoidHistory(start, between(25, CRACK_POPULATION - 1), between(.27, .78), between(7, 16));
+  });
+
+  for (let index = histories.length - 1; index > 0; index--) {
+    const pick = Math.floor(random() * (index + 1));
+    [histories[index], histories[pick]] = [histories[pick], histories[index]];
   }
-  return pool.slice(0, EGG_COUNT);
+  return histories;
 }

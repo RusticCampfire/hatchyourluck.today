@@ -257,7 +257,16 @@ h1 em { color: #a64d37; }
 .egg-card:not(:disabled) { cursor: pointer; }
 .egg-card:not(:disabled):hover { background: #6d8d641c; }
 .egg-card:focus-visible { outline-offset: -3px; }
-.egg-art { --shell: #e4b979; display: grid; place-items: center; }
+.egg-art {
+  --warm-shell: color-mix(in srgb, #efddbd, #be6c24 min(100%, var(--population-level, 0%)));
+  --shell: color-mix(in srgb, var(--warm-shell), #a6afad var(--population-loss, 0%));
+  display: grid;
+  place-items: center;
+}
+
+.egg-card[data-state="hatched"] .egg-art {
+  --shell: color-mix(in srgb, #c3d899, #69a253 clamp(0%, var(--population-level) - 100%, 100%));
+}
 
 .egg-shell, .egg-cap {
   position: relative;
@@ -277,14 +286,10 @@ h1 em { color: #a64d37; }
   transform-origin: 50% 93%;
 }
 
-.egg-grid li:nth-child(4n + 2) .egg-art { --shell: #e2a38e; }
-.egg-grid li:nth-child(4n + 3) .egg-art { --shell: #a6c587; }
-.egg-grid li:nth-child(4n + 4) .egg-art { --shell: #beb1d5; }
-.egg-grid li:nth-child(5n) .egg-art { --shell: #9ebdce; }
 .egg-card[data-state="incubating"] .egg-shell { animation: wobble 1.65s ease-in-out infinite; }
 .egg-grid li:nth-child(odd) .egg-card[data-state="incubating"] .egg-shell { animation-delay: -.62s; }
 .egg-grid li:nth-child(3n) .egg-card[data-state="incubating"] .egg-shell { animation-duration: 2.2s; }
-.egg-card[data-state="cracking"] .egg-shell { animation: wind-up var(--crack-duration) ease-out; }
+.egg-card[data-state="cracking"] .egg-shell { animation: wind-up .22s ease-out; }
 .egg-card[data-state="cracking"] .egg-shell::before {
   position: absolute;
   inset: 37% 5% 38%;
@@ -297,7 +302,7 @@ h1 em { color: #a64d37; }
   opacity: .62;
   transform-origin: center;
   transform: rotate(48deg) scale(.88);
-  animation: cool-shell var(--extinction-duration) ease-out;
+  animation: cool-shell .7s ease-out;
 }
 .egg-card[data-state="hatched"] .egg-shell {
   z-index: 1;
@@ -337,7 +342,7 @@ h1 em { color: #a64d37; }
   aspect-ratio: 1;
   border: 2px solid #8eaa6c;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #f1f8c5, #a9cb80);
+  background: radial-gradient(circle at 34% 30%, #f1f8c5, var(--shell));
   box-shadow: inset 0 0 0 2px #f0f8d3;
 }
 
@@ -481,7 +486,7 @@ dialog::backdrop { background: #1b3127ad; }
   container-type: size;
 }
 
-#dish-canvas { display: block; width: min(100cqw, 100cqh, 251px); height: auto; }
+#population-chart { display: block; width: min(100cqw, calc(100cqh * 1.6), 350px); height: auto; }
 .dish-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
 .dish-stats div { padding: 10px; border-radius: 8px; background: #ebefe3; }
 .dish-stats dt, .dish-caption { color: var(--muted); font-size: .75rem; }

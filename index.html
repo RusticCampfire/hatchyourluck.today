@@ -7,8 +7,8 @@
   <meta name="description" content="Hatch twelve little worlds in an Evo Dish experiment.">
   <title>Hatch Your Luck Today</title>
   <link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=curves">
+  <script type="module" src="./app.js?v=curves"></script>
 </head>
 <body>
   <main>
@@ -49,8 +49,8 @@
         <button class="close-button" aria-label="Close help" value="close">×</button>
       </form>
     </div>
-    <p>Watch for cracks. An egg that fades and tips over has gone extinct. One that stays sealed and keeps its color survived unhatched.</p>
-    <p>This preview uses sample outcomes inspired by <a href="https://rusticcampfire.github.io/petri-dish/">Evo Dish</a>. Every round draws a random code and adds your words when you enter something.</p>
+    <p>Amber deepens as a population grows. Green eggs have hatched. Grey eggs have gone extinct. Living populations below the hatch threshold stay sealed.</p>
+    <p>This preview uses generated population curves inspired by <a href="https://rusticcampfire.github.io/petri-dish/">Evo Dish</a>. Every round draws a random code and adds your words when you enter something.</p>
     <p class="round-code" id="round-code" hidden>
       <span>Round code</span>
       <code id="round-code-value"></code>
@@ -81,13 +81,13 @@
       </form>
     </div>
     <div class="dish-illustration">
-      <canvas id="dish-canvas" width="360" height="360" role="img" aria-label="Illustrative dish view"></canvas>
+      <canvas id="population-chart" width="360" height="225" role="img" aria-label="Population over time"></canvas>
     </div>
     <dl class="dish-stats">
+      <div><dt>Starting population</dt><dd id="dish-start-population"></dd></div>
       <div><dt>Final population</dt><dd id="dish-population"></dd></div>
-      <div><dt>Reproductive efficiency</dt><dd id="dish-efficiency"></dd></div>
     </dl>
-    <p class="dish-caption">Illustrative view of a sample outcome.</p>
+    <p class="dish-caption">Generated population over the round.</p>
   </dialog>
 </body>
 </html>

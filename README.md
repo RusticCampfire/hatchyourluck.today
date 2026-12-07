@@ -1,7 +1,7 @@
 # Hatch Your Luck
 
-The GitHub Pages test site for Hatch Your Luck, an Evo Dish experiment. The prototype draws twelve outcomes from a sample pool using a fresh random seed with the visitor's optional text appended. The full round code appears below the tray. Visitors can watch the eggs hatch, see the final hatch count, and inspect each dish.
+The GitHub Pages test site for Hatch Your Luck, an Evo Dish experiment. The prototype generates twelve population histories from a fresh random seed with the visitor's optional text appended. The full round code appears in How it works.
 
-The egg metrics use illustrative fixtures in `sample-data.js`. The dish view animates the sample population for inspection.
+The dummy engine in `sample-data.js` generates sigmoid growth and decline curves. Three to five populations cross the hatch threshold of 100, one or two fall to zero, and the rest stay alive beneath the threshold. The five-second round plays the curves back through shell color and state changes. Select an egg afterward to see its population chart.
 
 Run `python3 -m http.server 8000` from the repository root and open `http://localhost:8000`. GitHub Pages publishes `main` from the root. All assets use relative paths.

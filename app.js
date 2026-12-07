@@ -1,10 +1,7 @@
-import { EGG_COUNT, sampleRound, seededRandom } from "./sample-data.js";
+import { CRACK_POPULATION, EGG_COUNT, HATCH_POPULATION, ROUND_STEPS, generateRound } from "./sample-data.js?v=curves";
 
 const ROUND_DURATION_MS = 5_000;
-const INCUBATION_MS = 1_800;
-const CRACK_DURATION_MS = 400;
-const EXTINCTION_ANIMATION_MS = 700;
-const LAST_EARLY_REVEAL_MS = ROUND_DURATION_MS - EXTINCTION_ANIMATION_MS;
+const STEP_DURATION_MS = ROUND_DURATION_MS / ROUND_STEPS;
 const eggLabels = {
   sealed: "Sealed",
   incubating: "Incubating",
@@ -27,13 +24,10 @@ const eggTemplate = document.querySelector("#egg-template");
 const dialog = document.querySelector("#egg-dialog");
 const helpButton = document.querySelector("#help-button");
 const helpDialog = document.querySelector("#help-dialog");
-const dish = document.querySelector("#dish-canvas");
-const context = dish.getContext("2d");
-const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+const chart = document.querySelector("#population-chart");
+const context = chart.getContext("2d");
 
 tray.style.setProperty("--round-duration", `${ROUND_DURATION_MS}ms`);
-tray.style.setProperty("--crack-duration", `${CRACK_DURATION_MS}ms`);
-tray.style.setProperty("--extinction-duration", `${EXTINCTION_ANIMATION_MS}ms`);
 
 const eggCards = Array.from({length: EGG_COUNT}, (_, index) => {
   const item = eggTemplate.content.firstElementChild.cloneNode(true);
@@ -48,25 +42,21 @@ const eggCards = Array.from({length: EGG_COUNT}, (_, index) => {
   return card;
 });
 
-let outcomes = [];
-let currentSeed = "";
-let animationFrame;
+let histories = [];
 
 function showEggState(card, state, canInspect = false) {
+  if (card.button.dataset.state === state && card.button.disabled === !canInspect) return;
   const label = `${card.name}, ${eggLabels[state].toLowerCase()}.`;
   card.button.dataset.state = state;
   card.button.disabled = !canInspect;
   card.button.setAttribute("aria-label", canInspect ? `${label} Inspect outcome.` : label);
 }
 
-function stateForOutcome({hatched, population}) {
+function populationState(population, finished) {
   if (population === 0) return "extinct";
-  return hatched ? "hatched" : "unhatched";
-}
-
-function waitUntil(deadline) {
-  const delay = Math.max(0, Math.ceil(deadline - performance.now()));
-  return new Promise(resolve => setTimeout(resolve, delay));
+  if (population >= HATCH_POPULATION) return "hatched";
+  if (finished) return "unhatched";
+  return population >= CRACK_POPULATION ? "cracking" : "incubating";
 }
 
 function randomSeed() {
@@ -74,114 +64,118 @@ function randomSeed() {
   return Array.from(words, word => word.toString(36)).join("-");
 }
 
-form.addEventListener("submit", async event => {
+form.addEventListener("submit", event => {
   event.preventDefault();
   if (hatchButton.disabled) return;
 
-  const startedAt = performance.now();
   const words = wordsInput.value.trim();
   const randomPart = randomSeed();
-  currentSeed = words ? `${randomPart} · ${words}` : randomPart;
-  outcomes = sampleRound(currentSeed);
-  const states = outcomes.map(stateForOutcome);
-  const randomTiming = seededRandom(`${currentSeed}-reveal-timing`);
-  const earlyReveals = states.flatMap((state, index) => {
-    const atMs = INCUBATION_MS + Math.round(randomTiming() * (LAST_EARLY_REVEAL_MS - INCUBATION_MS));
-    if (state === "unhatched") return [];
-
-    const reveal = {state, index, atMs};
-    return state === "hatched"
-      ? [{state: "cracking", index, atMs: atMs - CRACK_DURATION_MS}, reveal]
-      : [reveal];
-  }).sort((first, second) => first.atMs - second.atMs);
+  const seed = words ? `${randomPart} · ${words}` : randomPart;
+  histories = generateRound(seed);
 
   hatchButton.disabled = true;
   tray.dataset.round = "running";
   trayStatus.textContent = "Something’s stirring…";
   trayHint.hidden = true;
-  roundCodeValue.textContent = currentSeed;
+  roundCodeValue.textContent = seed;
   roundCode.hidden = false;
-  for (const card of eggCards) showEggState(card, "incubating");
+  playRound(performance.now());
+});
 
-  for (const {state, index, atMs} of earlyReveals) {
-    await waitUntil(startedAt + atMs);
-    showEggState(eggCards[index], state);
+function playRound(startedAt) {
+  const step = Math.min(ROUND_STEPS, Math.floor((performance.now() - startedAt) / STEP_DURATION_MS));
+  const finished = step === ROUND_STEPS;
+
+  for (const [index, history] of histories.entries()) {
+    const card = eggCards[index];
+    const population = history[step];
+    const level = 100 * population / HATCH_POPULATION;
+    const loss = 100 * Math.max(0, 1 - population / history[0]);
+    card.button.style.setProperty("--population-level", `${level}%`);
+    card.button.style.setProperty("--population-loss", `${loss}%`);
+    showEggState(card, populationState(population, finished), finished);
   }
 
-  await waitUntil(startedAt + ROUND_DURATION_MS);
-  for (const [index, state] of states.entries()) {
-    showEggState(eggCards[index], state, true);
+  if (!finished) {
+    const nextStepAt = startedAt + (step + 1) * STEP_DURATION_MS;
+    setTimeout(() => playRound(startedAt), Math.max(1, Math.ceil(nextStepAt - performance.now())));
+    return;
   }
 
-  const hatched = states.filter(state => state === "hatched").length;
+  const hatched = histories.filter(history => history[ROUND_STEPS] >= HATCH_POPULATION).length;
   trayStatus.textContent = `${hatched} of ${EGG_COUNT} hatched`;
   trayHint.hidden = false;
   tray.dataset.round = "finished";
   hatchButton.textContent = "Hatch again";
   hatchButton.disabled = false;
-});
+}
 
-function openDish(outcome, eggName) {
+function openDish(history, eggName) {
+  const initial = history[0];
+  const final = history[ROUND_STEPS];
+  const state = populationState(final, true);
   document.querySelector("#dish-title").textContent = eggName;
-  document.querySelector("#dish-state").textContent = eggLabels[stateForOutcome(outcome)];
-  document.querySelector("#dish-population").textContent = String(outcome.population);
-  document.querySelector("#dish-efficiency").textContent = `${Math.round(outcome.efficiency * 100)}%`;
-  dish.setAttribute("aria-label", outcome.population ? "Illustrative view of a sample population" : "Illustrative view of an empty dish");
+  document.querySelector("#dish-start-population").textContent = String(initial);
+  document.querySelector("#dish-population").textContent = String(final);
+  document.querySelector("#dish-state").textContent = eggLabels[state];
+  chart.setAttribute("aria-label", `Population from ${initial} to ${final} in ${ROUND_DURATION_MS / 1000} seconds. Hatch threshold ${HATCH_POPULATION}.`);
   dialog.showModal();
-  if (!context) return;
+  if (context) drawPopulationCurve(history, state);
+}
 
-  const random = seededRandom(`${currentSeed}-dish-${outcome.id}`);
-  const motes = Array.from({length: Math.min(34, Math.ceil(outcome.population / 6))}, () => ({
-    angle: random() * Math.PI * 2,
-    radius: Math.sqrt(random()) * 125,
-    pace: 0.12 + random() * 0.46,
-    size: 2.5 + random() * 4.5,
-  }));
-  const center = dish.width / 2;
-  const glow = context.createRadialGradient(center - 33, center - 32, 8, center, center, 158);
-  glow.addColorStop(0, "#eaf3d9");
-  glow.addColorStop(1, "#bfceb2");
-  const started = performance.now();
+function drawPopulationCurve(history, state) {
+  const {width, height} = chart;
+  const left = 37;
+  const right = width - 18;
+  const top = 17;
+  const bottom = height - 33;
+  const chartMax = Math.max(250, Math.ceil(Math.max(...history) / 50) * 50);
+  const yAt = population => bottom - (bottom - top) * population / chartMax;
+  const duration = ROUND_DURATION_MS / 1000;
+  const colors = {hatched: "#427442", unhatched: "#9b6329", extinct: "#646f6a"};
 
-  function draw(now) {
-    const elapsed = (now - started) / 1000;
-    context.clearRect(0, 0, dish.width, dish.height);
+  context.clearRect(0, 0, width, height);
+  context.fillStyle = "#f2f4e5";
+  context.fillRect(left, top, right - left, bottom - top);
+  context.fillStyle = "#526253";
+  context.font = "12px system-ui, sans-serif";
+  context.lineWidth = 1;
+
+  for (const population of [0, HATCH_POPULATION, chartMax]) {
+    const y = yAt(population);
+    const threshold = population === HATCH_POPULATION;
     context.beginPath();
-    context.arc(center, center, 158, 0, Math.PI * 2);
-    context.fillStyle = glow;
-    context.fill();
-    context.strokeStyle = "#819980";
-    context.lineWidth = 2;
+    context.strokeStyle = threshold ? "#a78059" : "#cbd4bf";
+    context.setLineDash(threshold ? [4, 4] : []);
+    context.moveTo(left, y);
+    context.lineTo(right, y);
     context.stroke();
-    context.beginPath();
-    context.arc(center, center, 151, 0, Math.PI * 2);
-    context.strokeStyle = "#e9efd9";
-    context.stroke();
-
-    for (const mote of motes) {
-      const angle = mote.angle + elapsed * mote.pace;
-      const x = center + Math.cos(angle) * mote.radius;
-      const y = center + Math.sin(angle) * mote.radius;
-      context.beginPath();
-      context.ellipse(x, y, mote.size, mote.size * 0.69, angle, 0, Math.PI * 2);
-      context.fillStyle = outcome.hatched ? "#527b4c" : "#7f8e71";
-      context.fill();
-      context.beginPath();
-      context.arc(x - 1, y - 1, mote.size * 0.24, 0, Math.PI * 2);
-      context.fillStyle = "#d6e8be";
-      context.fill();
-    }
-    if (dialog.open && !motionPreference.matches) animationFrame = requestAnimationFrame(draw);
+    context.textAlign = "right";
+    context.fillText(String(population), left - 7, y + 4);
   }
 
-  draw(started);
+  context.fillText("Hatch threshold", right - 4, yAt(HATCH_POPULATION) - 6);
+  context.textAlign = "center";
+  for (const fraction of [0, .5, 1]) {
+    context.fillText(`${duration * fraction}s`, left + (right - left) * fraction, bottom + 20);
+  }
+
+  context.setLineDash([]);
+  context.beginPath();
+  context.moveTo(left, yAt(history[0]));
+  for (let step = 1; step <= ROUND_STEPS; step++) {
+    context.lineTo(left + (right - left) * step / ROUND_STEPS, yAt(history[step]));
+  }
+  context.strokeStyle = colors[state];
+  context.lineWidth = 2.8;
+  context.lineJoin = "round";
+  context.stroke();
 }
 
 eggCards.forEach((card, index) => {
-  card.button.addEventListener("click", () => openDish(outcomes[index], card.name));
+  card.button.addEventListener("click", () => openDish(histories[index], card.name));
 });
 
-dialog.addEventListener("close", () => cancelAnimationFrame(animationFrame));
 helpButton.addEventListener("click", () => helpDialog.showModal());
 
 for (const modal of [dialog, helpDialog]) {
