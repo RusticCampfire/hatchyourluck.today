@@ -62,6 +62,29 @@ h1 {
 h1 em { color: #a64d37; }
 .intro { margin: 0 0 clamp(14px, 2.6vh, 24px); font-size: .98rem; line-height: 1.5; color: var(--muted); }
 
+.round-invitation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px 12px;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.round-invitation label { font-size: .88rem; font-weight: 650; }
+.round-invitation input {
+  width: min(100%, 240px);
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid #bec9aa;
+  border-radius: 100px;
+  background: #fffdf5;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.round-invitation input::placeholder { color: #657160; }
+
 .primary-button {
   display: inline-flex;
   align-items: center;
@@ -330,21 +353,31 @@ h1 em { color: #a64d37; }
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
-.round-notes { width: min(100%, 350px); color: var(--muted); text-align: left; font-size: .83rem; }
+.round-code {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 8px;
+  max-width: min(100%, 530px);
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: .77rem;
+  line-height: 1.45;
+}
+.round-code span { font-weight: 700; }
+.round-code code { min-width: 0; font: .81rem/1.45 ui-monospace, monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.experiment-description {
+  max-width: 425px;
+  margin: 19px auto 0;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+.round-notes { width: min(100%, 350px); margin-inline: auto; color: var(--muted); text-align: left; font-size: .83rem; }
 .round-notes summary { width: fit-content; margin-inline: auto; padding: 13px 10px; font-weight: 650; cursor: pointer; }
 .round-notes p { margin: 4px 0 11px; line-height: 1.55; }
-.round-notes label { display: block; margin: 14px 0 5px; font-weight: 700; }
-.round-notes input {
-  width: min(100%, 235px);
-  min-height: 44px;
-  padding: 9px 12px;
-  border: 1px solid #c8d1bd;
-  border-radius: 11px;
-  background: #fffdf5;
-  color: var(--ink);
-  font-size: 1rem;
-}
-.round-notes input::placeholder { color: #657160; }
 
 dialog {
   width: min(100% - 36px, 405px);

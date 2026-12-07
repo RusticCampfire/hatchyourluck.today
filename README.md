@@ -1,6 +1,6 @@
 # Hatch Your Luck
 
-The GitHub Pages test site for Hatch Your Luck, an Evo Dish experiment. The prototype draws twelve egg outcomes from a deterministic sample pool. A visitor can enter a seed, watch the eggs hatch in a ring, see the final hatch count, and inspect each dish.
+The GitHub Pages test site for Hatch Your Luck, an Evo Dish experiment. The prototype draws twelve outcomes from a sample pool using a fresh random seed with the visitor's optional text appended. The full round code appears below the tray. Visitors can watch the eggs hatch, see the final hatch count, and inspect each dish.
 
 The egg metrics use illustrative fixtures in `sample-data.js`. The dish view animates the sample population for inspection.
 

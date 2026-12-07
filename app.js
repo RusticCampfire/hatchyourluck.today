@@ -14,7 +14,9 @@ const eggLabels = {
 };
 
 const form = document.querySelector("#round-form");
-const seedInput = document.querySelector("#seed");
+const wordsInput = document.querySelector("#round-words");
+const roundCode = document.querySelector("#round-code");
+const roundCodeValue = document.querySelector("#round-code-value");
 const hatchButton = document.querySelector("#hatch-button");
 const tray = document.querySelector("#tray");
 const eggGrid = document.querySelector("#egg-grid");
@@ -73,7 +75,9 @@ form.addEventListener("submit", async event => {
   if (hatchButton.disabled) return;
 
   const startedAt = performance.now();
-  currentSeed = seedInput.value.trim() || randomSeed();
+  const words = wordsInput.value.trim();
+  const randomPart = randomSeed();
+  currentSeed = words ? `${randomPart} · ${words}` : randomPart;
   outcomes = sampleRound(currentSeed);
   const states = outcomes.map(stateForOutcome);
   const randomTiming = seededRandom(`${currentSeed}-reveal-timing`);
@@ -91,6 +95,8 @@ form.addEventListener("submit", async event => {
   tray.dataset.round = "running";
   trayStatus.textContent = "Something’s stirring…";
   trayHint.hidden = true;
+  roundCodeValue.textContent = currentSeed;
+  roundCode.hidden = false;
   for (const card of eggCards) showEggState(card, "incubating");
 
   const {top, bottom} = tray.getBoundingClientRect();
