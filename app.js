@@ -14,7 +14,8 @@ const form = document.querySelector("#round-form");
 const seedInput = document.querySelector("#seed");
 const hatchButton = document.querySelector("#hatch-button");
 const hatchLabel = document.querySelector("#hatch-label");
-const tray = document.querySelector("#egg-grid");
+const tray = document.querySelector("#tray");
+const eggGrid = document.querySelector("#egg-grid");
 const trayStatus = document.querySelector("#tray-status");
 const count = document.querySelector("#hatched-count");
 const progress = document.querySelector("#hatch-progress");
@@ -33,7 +34,7 @@ const eggCards = Array.from({length: EGG_COUNT}, (_, index) => {
   const button = item.querySelector("button");
   const name = `Egg ${String(index + 1).padStart(2, "0")}`;
   button.querySelector(".egg-name").textContent = name;
-  tray.append(item);
+  eggGrid.append(item);
   return { button, name, status: button.querySelector(".egg-status") };
 });
 

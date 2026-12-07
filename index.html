@@ -25,38 +25,34 @@
   </header>
 
   <main class="frame">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
+    <div class="round-layout" id="round">
+      <section class="round-entry" aria-labelledby="page-title">
         <p class="eyebrow">An Evo Dish experiment</p>
         <h1 id="page-title">Hatch your <em>luck.</em></h1>
         <p class="intro">Twelve little worlds. How many will come alive?</p>
         <form id="round-form">
-          <label for="seed">Round seed <span>(optional)</span></label>
-          <div class="round-controls">
-            <input id="seed" name="seed" type="text" maxlength="96" placeholder="A word or phrase" autocomplete="off" aria-describedby="seed-hint">
-            <button type="submit" class="primary-button" id="hatch-button">
-              <span id="hatch-label">Start hatching</span><span aria-hidden="true">→</span>
-            </button>
+          <button type="submit" class="primary-button" id="hatch-button">
+            <span id="hatch-label">Start hatching</span><span aria-hidden="true">→</span>
+          </button>
+          <div class="seed-field">
+            <label for="seed">Round seed <span>(optional)</span></label>
+            <input id="seed" name="seed" type="text" maxlength="96" placeholder="Random if blank" autocomplete="off">
           </div>
-          <p class="field-hint" id="seed-hint">Leave blank for a random round.</p>
         </form>
-      </div>
-      <figure class="hero-image">
-        <img src="./incubator.webp" width="960" height="640" alt="Speckled quail eggs beside a glass Petri dish on a sage-green worktop" fetchpriority="high">
-      </figure>
-    </section>
+      </section>
 
-    <div class="round-layout" id="round">
-      <section class="panel tray" aria-labelledby="tray-title">
+      <section class="tray" id="tray" aria-labelledby="tray-title">
         <div class="tray-header">
           <h2 id="tray-title">Egg tray</h2>
           <p id="tray-status" role="status">Ready to hatch</p>
         </div>
-        <ol class="egg-grid" id="egg-grid" aria-label="Twelve eggs"></ol>
+        <div class="tray-dish">
+          <ol class="egg-grid" id="egg-grid" aria-label="Twelve eggs"></ol>
+        </div>
         <noscript><p>Enable JavaScript to hatch and inspect your eggs.</p></noscript>
       </section>
 
-      <aside class="panel result" aria-labelledby="result-title">
+      <aside class="result" aria-labelledby="result-title">
         <div class="result-header">
           <h2 id="result-title">Your round</h2>
           <span class="sample-label">Sample data</span>
