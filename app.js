@@ -23,6 +23,7 @@ const wordsInput = document.querySelector("#round-words");
 const roundCode = document.querySelector("#round-code");
 const roundCodeValue = document.querySelector("#round-code-value");
 const hatchButton = document.querySelector("#hatch-button");
+const hatchLabel = document.querySelector("#hatch-label");
 const tray = document.querySelector("#tray");
 const eggGrid = document.querySelector("#egg-grid");
 const trayStatus = document.querySelector("#tray-status");
@@ -50,6 +51,7 @@ const eggCards = Array.from({length: EGG_COUNT}, (_, index) => {
 });
 
 let histories = [];
+let inspectedHistory;
 
 function showEggState(card, state, canInspect = false) {
   if (card.button.dataset.state === state && card.button.disabled === !canInspect) return;
@@ -120,7 +122,7 @@ function playRound(startedAt) {
   trayStatus.textContent = `${hatched} of ${EGG_COUNT} hatched`;
   trayHint.hidden = false;
   tray.dataset.round = "finished";
-  hatchButton.textContent = "Hatch again";
+  hatchLabel.textContent = "Hatch again";
   hatchButton.disabled = false;
 }
 
@@ -133,11 +135,12 @@ function openDish(history, eggName) {
   document.querySelector("#dish-population").textContent = String(final);
   document.querySelector("#dish-state").textContent = eggLabels[state];
   chart.setAttribute("aria-label", `Population from ${initial} to ${final} in ${ROUND_DURATION_MS / 1000} seconds. Hatch threshold ${HATCH_POPULATION}.`);
+  inspectedHistory = history;
   dialog.showModal();
-  if (context) drawPopulationCurve(history, state);
+  if (context) drawPopulationCurve(history);
 }
 
-function drawPopulationCurve(history, state) {
+function drawPopulationCurve(history) {
   const {width, height} = chart;
   const left = 37;
   const right = width - 18;
@@ -146,12 +149,14 @@ function drawPopulationCurve(history, state) {
   const chartMax = Math.max(250, Math.ceil(Math.max(...history) / 50) * 50);
   const yAt = population => bottom - (bottom - top) * population / chartMax;
   const duration = ROUND_DURATION_MS / 1000;
-  const colors = {hatched: "#427442", unhatched: "#9b6329", extinct: "#646f6a"};
+  const state = populationState(history[ROUND_STEPS], true);
+  const palette = getComputedStyle(chart);
+  const color = name => palette.getPropertyValue(`--chart-${name}`).trim();
 
   context.clearRect(0, 0, width, height);
-  context.fillStyle = "#f2f4e5";
+  context.fillStyle = color("background");
   context.fillRect(left, top, right - left, bottom - top);
-  context.fillStyle = "#526253";
+  context.fillStyle = color("text");
   context.font = "12px system-ui, sans-serif";
   context.lineWidth = 1;
 
@@ -159,7 +164,7 @@ function drawPopulationCurve(history, state) {
     const y = yAt(population);
     const threshold = population === HATCH_POPULATION;
     context.beginPath();
-    context.strokeStyle = threshold ? "#a78059" : "#cbd4bf";
+    context.strokeStyle = color(threshold ? "threshold" : "grid");
     context.setLineDash(threshold ? [4, 4] : []);
     context.moveTo(left, y);
     context.lineTo(right, y);
@@ -180,7 +185,7 @@ function drawPopulationCurve(history, state) {
   for (let step = 1; step <= ROUND_STEPS; step++) {
     context.lineTo(left + (right - left) * step / ROUND_STEPS, yAt(history[step]));
   }
-  context.strokeStyle = colors[state];
+  context.strokeStyle = color(state);
   context.lineWidth = 2.8;
   context.lineJoin = "round";
   context.stroke();
@@ -191,6 +196,9 @@ eggCards.forEach((card, index) => {
 });
 
 helpButton.addEventListener("click", () => helpDialog.showModal());
+document.addEventListener("hatchthemechange", () => {
+  if (dialog.open && context) drawPopulationCurve(inspectedHistory);
+});
 
 for (const modal of [dialog, helpDialog]) {
   modal.addEventListener("click", event => {

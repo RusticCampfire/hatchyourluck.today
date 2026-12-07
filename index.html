@@ -3,25 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#fbf4e3">
+  <meta name="theme-color" content="#f5dec0">
   <meta name="description" content="Hatch twelve little worlds in an Evo Dish experiment.">
   <title>Hatch Your Luck Today</title>
   <link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
   <link rel="preload" as="image" href="./hatch-creatures.webp" type="image/webp">
-  <link rel="stylesheet" href="./styles.css?v=creatures">
-  <script type="module" src="./app.js?v=creatures"></script>
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=day-night">
+  <script type="module" src="./app.js?v=day-night"></script>
 </head>
 <body>
+  <svg class="icon-library" aria-hidden="true">
+    <symbol id="icon-helix" viewBox="0 0 32 40">
+      <path d="M7 3c0 8 3 12 9 17s9 9 9 17M25 3c0 8-3 12-9 17S7 29 7 37M8 7h16M10 12h12m-12 16h12M8 33h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" hidden>
+    <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19.9 15.5A8.6 8.6 0 0 1 8.5 4.1a8.6 8.6 0 1 0 11.4 11.4Z"/>
+      <path d="M16.5 3.5v5M14 6h5"/>
+    </svg>
+    <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2m16.2-6.7-1.4 1.4M6.7 17.3l-1.4 1.4m13.4 0-1.4-1.4M6.7 6.7 5.3 5.3"/>
+    </svg>
+  </button>
   <main>
     <form class="game" id="round-form">
-      <h1>Hatch your <em>luck!</em></h1>
-      <p class="intro">Twelve eggs. Five seconds. What’ll hatch?</p>
+      <header class="game-heading">
+        <h1>Hatch your <em>luck!</em><svg class="luck-rays" viewBox="0 0 36 42" aria-hidden="true">
+          <path d="m8 13 9-10m-3 21 17-5M9 35l12 5" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/>
+        </svg></h1>
+        <p class="intro">Twelve eggs. Five seconds. What’ll hatch?</p>
+      </header>
       <div class="round-invitation">
         <label for="round-words">How do you feel today?</label>
-        <input id="round-words" type="text" maxlength="96" placeholder="Say something, if you like…" autocomplete="off">
+        <div class="word-field">
+          <input id="round-words" type="text" maxlength="96" placeholder="Say something, if you like…" autocomplete="off">
+          <span class="word-sparkles" aria-hidden="true"></span>
+        </div>
       </div>
       <section class="tray" id="tray" aria-label="Egg tray">
         <div class="tray-dish">
+          <svg class="tray-watermark" aria-hidden="true"><use href="#icon-helix"/></svg>
           <span class="tray-clock" aria-hidden="true">
             <span class="tray-clock-track">
               <span class="tray-clock-half tray-clock-right"></span>
@@ -31,15 +55,30 @@
           </span>
           <div class="tray-center">
             <p id="tray-status" role="status"></p>
-            <button type="submit" class="primary-button" id="hatch-button" disabled>Hatch ’em!</button>
+            <button type="submit" class="primary-button" id="hatch-button" disabled><span id="hatch-label">Hatch ’em!</span></button>
             <p id="tray-hint" hidden>Pick an egg to peek inside.</p>
             <noscript><p>Enable JavaScript to hatch and inspect your eggs.</p></noscript>
           </div>
           <ol class="egg-grid" id="egg-grid" aria-label="Twelve eggs"></ol>
         </div>
       </section>
-      <p class="experiment-description">A fortune teller powered by evolution. Discover your luck while contributing to a little experiment in artificial life.</p>
-      <button class="help-button" id="help-button" type="button" aria-haspopup="dialog" aria-controls="help-dialog">How it works</button>
+      <div class="game-details">
+        <p class="experiment-description">A fortune teller powered by evolution. Discover your luck while contributing to a little experiment in artificial life.</p>
+        <ul class="experiment-steps" aria-label="The experiment">
+          <li><svg aria-hidden="true"><use href="#icon-helix"/></svg><span>Evolve<br>creatures</span></li>
+          <li><svg viewBox="0 0 36 40" aria-hidden="true">
+            <path d="M11 4h14m-11 0v12L5 31a3 3 0 0 0 3 5h20a3 3 0 0 0 3-5l-9-15V4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 25c5-3 10 3 16 0l5 8-2 2H7l-2-2Z" fill="currentColor"/>
+            <circle cx="18" cy="21" r="1.6" fill="currentColor"/>
+          </svg><span>Run a live<br>experiment</span></li>
+          <li><svg viewBox="0 0 42 40" aria-hidden="true">
+            <path d="M21 34c0-11 4-17 10-22M21 30c-1-7-5-11-9-13M10 35h23" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M24 24c-4-10 3-19 16-20-1 12-6 20-16 20ZM18 25C8 27 3 20 2 11c10 0 17 4 16 14Z" fill="currentColor"/>
+            <path d="m27 20 8-10m-20 12-7-6" fill="none" stroke="var(--sprout-vein)" stroke-width="1.4" stroke-linecap="round"/>
+          </svg><span>See what<br>emerges</span></li>
+        </ul>
+        <button class="help-button" id="help-button" type="button" aria-haspopup="dialog" aria-controls="help-dialog">How it works <span aria-hidden="true">i</span></button>
+      </div>
     </form>
   </main>
 
