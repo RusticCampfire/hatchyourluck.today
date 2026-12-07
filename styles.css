@@ -334,29 +334,23 @@ h1 em { color: #a64d37; }
   animation: scatter .55s ease-out;
 }
 
-.mini-dish {
-  position: relative;
+.egg-creature {
+  --creature-lift: min(1.5cqi, 8px);
   display: none;
   grid-area: 1 / 1;
-  width: min(10.8cqi, 60px);
+  width: min(13.7cqi, 76px);
   aspect-ratio: 1;
-  border: 2px solid #8eaa6c;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #f1f8c5, var(--shell));
-  box-shadow: inset 0 0 0 2px #f0f8d3;
+  background-image: url(./hatch-creatures.webp);
+  background-repeat: no-repeat;
+  background-size: 400% 300%;
+  background-position: var(--creature-x) var(--creature-y);
 }
 
-.egg-card[data-state="hatched"] .mini-dish {
+.egg-card[data-state="hatched"] .egg-creature {
   display: block;
-  transform: translateY(-5px);
+  transform: translateY(calc(-1 * var(--creature-lift)));
   animation: emerge .44s cubic-bezier(.15, .76, .25, 1.34);
 }
-.mini-dish i { position: absolute; width: 13%; height: 13%; border-radius: 50%; background: #537751; }
-.mini-dish i:nth-child(1) { top: 22%; left: 39%; }
-.mini-dish i:nth-child(2) { top: 46%; left: 61%; }
-.mini-dish i:nth-child(3) { top: 54%; left: 26%; }
-.mini-dish i:nth-child(4) { top: 70%; left: 50%; width: 9%; height: 9%; }
-.mini-dish i:nth-child(5) { top: 32%; left: 22%; width: 9%; height: 9%; }
 
 @keyframes wobble {
   0%, 58%, 100% { transform: rotate(0); }
@@ -373,7 +367,7 @@ h1 em { color: #a64d37; }
 
 @keyframes emerge {
   from { opacity: .25; transform: translateY(5px) scale(.65) rotate(-8deg); }
-  to { opacity: 1; transform: translateY(-5px) scale(1) rotate(0); }
+  to { opacity: 1; transform: translateY(calc(-1 * var(--creature-lift))) scale(1) rotate(0); }
 }
 
 @keyframes open-shell {
@@ -547,7 +541,7 @@ dialog::backdrop { background: #1b3127ad; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .egg-shell, .egg-cap, .egg-sparks, .mini-dish, .tray-center { animation: none !important; }
+  .egg-shell, .egg-cap, .egg-sparks, .egg-creature, .tray-center { animation: none !important; }
   .tray[data-round="running"] .tray-clock-half::before { animation-timing-function: steps(3, end); }
   .tray-clock-dot { display: none; }
   .primary-button { transition: none; }

@@ -16,6 +16,19 @@ function seededRandom(seed) {
   };
 }
 
+function shuffle(items, random) {
+  for (let index = items.length - 1; index > 0; index--) {
+    const pick = Math.floor(random() * (index + 1));
+    [items[index], items[pick]] = [items[pick], items[index]];
+  }
+  return items;
+}
+
+export function creatureOrder(seed) {
+  const indices = Array.from({length: EGG_COUNT}, (_, index) => index);
+  return shuffle(indices, seededRandom(`${seed} · creatures`));
+}
+
 function sigmoidHistory(start, end, midpoint, steepness, endAt = 1) {
   const sigmoid = time => 1 / (1 + Math.exp(-steepness * (time - midpoint)));
   const low = sigmoid(0);
@@ -45,9 +58,5 @@ export function generateRound(seed) {
     return sigmoidHistory(start, between(25, CRACK_POPULATION - 1), between(.27, .78), between(7, 16));
   });
 
-  for (let index = histories.length - 1; index > 0; index--) {
-    const pick = Math.floor(random() * (index + 1));
-    [histories[index], histories[pick]] = [histories[pick], histories[index]];
-  }
-  return histories;
+  return shuffle(histories, random);
 }

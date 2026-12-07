@@ -7,8 +7,9 @@
   <meta name="description" content="Hatch twelve little worlds in an Evo Dish experiment.">
   <title>Hatch Your Luck Today</title>
   <link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
-  <link rel="stylesheet" href="./styles.css?v=curves">
-  <script type="module" src="./app.js?v=curves"></script>
+  <link rel="preload" as="image" href="./hatch-creatures.webp" type="image/webp">
+  <link rel="stylesheet" href="./styles.css?v=creatures">
+  <script type="module" src="./app.js?v=creatures"></script>
 </head>
 <body>
   <main>
@@ -49,7 +50,7 @@
         <button class="close-button" aria-label="Close help" value="close">×</button>
       </form>
     </div>
-    <p>Amber deepens as a population grows. Green eggs have hatched. Grey eggs have gone extinct. Living populations below the hatch threshold stay sealed.</p>
+    <p>Amber deepens as a population grows. When an egg hatches, the shell turns green and a creature pops out. Grey eggs have gone extinct.</p>
     <p>This preview uses generated population curves inspired by <a href="https://rusticcampfire.github.io/petri-dish/">Evo Dish</a>. Every round draws a random code and adds your words when you enter something.</p>
     <p class="round-code" id="round-code" hidden>
       <span>Round code</span>
@@ -62,7 +63,7 @@
       <button class="egg-card" type="button" disabled>
         <span class="egg-art" aria-hidden="true">
           <span class="egg-shell"></span>
-          <span class="mini-dish"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="egg-creature"></span>
           <span class="egg-cap"></span>
           <span class="egg-sparks"></span>
         </span>

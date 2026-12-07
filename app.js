@@ -1,4 +1,4 @@
-import { CRACK_POPULATION, EGG_COUNT, HATCH_POPULATION, ROUND_STEPS, generateRound } from "./sample-data.js?v=curves";
+import { CRACK_POPULATION, EGG_COUNT, HATCH_POPULATION, ROUND_STEPS, creatureOrder, generateRound } from "./sample-data.js?v=creatures";
 
 const ROUND_DURATION_MS = 5_000;
 const STEP_DURATION_MS = ROUND_DURATION_MS / ROUND_STEPS;
@@ -10,6 +10,13 @@ const eggLabels = {
   unhatched: "Unhatched",
   extinct: "Extinct",
 };
+
+// Names follow the sprite sheet from left to right, then top to bottom.
+const creatureNames = [
+  "Three-eyed green blob", "Big-eared lavender bat", "Shrimp in yellow boots", "Jelly with a star antenna",
+  "One-eyed blue octopus", "Smug pink mushroom", "Turtle with a flower shell", "Toothy yellow puffball",
+  "Spiral-eared rabbit", "Axolotl with a sprout", "Googly-eyed slug", "Two-headed blob",
+];
 
 const form = document.querySelector("#round-form");
 const wordsInput = document.querySelector("#round-words");
@@ -46,7 +53,8 @@ let histories = [];
 
 function showEggState(card, state, canInspect = false) {
   if (card.button.dataset.state === state && card.button.disabled === !canInspect) return;
-  const label = `${card.name}, ${eggLabels[state].toLowerCase()}.`;
+  const creature = state === "hatched" ? ` ${card.creatureName}.` : "";
+  const label = `${card.name}, ${eggLabels[state].toLowerCase()}.${creature}`;
   card.button.dataset.state = state;
   card.button.disabled = !canInspect;
   card.button.setAttribute("aria-label", canInspect ? `${label} Inspect outcome.` : label);
@@ -72,6 +80,12 @@ form.addEventListener("submit", event => {
   const randomPart = randomSeed();
   const seed = words ? `${randomPart} · ${words}` : randomPart;
   histories = generateRound(seed);
+  creatureOrder(seed).forEach((sprite, index) => {
+    const card = eggCards[index];
+    card.creatureName = creatureNames[sprite];
+    card.button.style.setProperty("--creature-x", `${(sprite % 4) * 100 / 3}%`);
+    card.button.style.setProperty("--creature-y", `${Math.floor(sprite / 4) * 50}%`);
+  });
 
   hatchButton.disabled = true;
   tray.dataset.round = "running";
