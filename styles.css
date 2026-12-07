@@ -147,7 +147,7 @@ a { color: inherit; }
   height: 100vh;
   height: 100dvh;
   margin-inline: auto;
-  padding-block: clamp(32px, 4.1dvh, 60px) clamp(28px, 6dvh, 80px);
+  padding-block: clamp(32px, 3.8dvh, 56px) clamp(28px, 5.2dvh, 72px);
   text-align: center;
 }
 
@@ -166,7 +166,7 @@ h1 {
   position: relative;
   padding-inline-end: .12em;
   margin: 0;
-  font: 700 clamp(2rem, min(8.7vw, 9.8dvh), 6.1rem)/.98 var(--serif);
+  font: 700 clamp(2rem, min(8.7vw, 9.3dvh), 6.1rem)/.98 var(--serif);
   letter-spacing: -.056em;
   white-space: nowrap;
 }
@@ -316,7 +316,7 @@ h1 em::after {
   inset: 20% 27%;
   width: 46%;
   height: 60%;
-  opacity: .075;
+  opacity: .06;
   transform: rotate(32deg);
   pointer-events: none;
 }
@@ -603,13 +603,13 @@ h1 em::after {
   grid-area: details;
   display: grid;
   justify-items: center;
-  gap: clamp(9px, 1.8dvh, 23px);
+  gap: clamp(9px, 1.5dvh, 20px);
   width: 100%;
   color: var(--footer-ink);
   text-shadow: var(--footer-shadow);
 }
 .experiment-description {
-  max-width: 520px;
+  max-width: 650px;
   margin: 0;
   font: 400 clamp(.94rem, 2.2dvh, 1.29rem)/1.44 var(--copy);
   text-wrap: pretty;
@@ -715,7 +715,7 @@ dialog::backdrop { background: #092721bf; }
 
 @container (max-width: 205px) {
   .tray-center { width: 56%; }
-  .primary-button { min-height: 30px; font-size: .7rem; }
+  .primary-button { gap: .45em; min-height: 30px; padding-inline: 8px; font-size: clamp(.6rem, 5.45cqi, .72rem); }
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -730,7 +730,7 @@ dialog::backdrop { background: #092721bf; }
   .experiment-steps svg { width: clamp(20px, 5.4vw, 27px); height: 26px; }
 }
 
-@media (max-height: 690px) and (min-width: 560px) and (min-aspect-ratio: 5/4) {
+@media (max-height: 690px) and (min-width: 520px) and (min-aspect-ratio: 5/4) {
   body {
     --scene-wash: linear-gradient(90deg, #f8e6ccd9 4%, #fae7ccba 31%, #f6e8cd15 65%);
     --footer-ink: var(--ink);
@@ -762,6 +762,12 @@ dialog::backdrop { background: #092721bf; }
   .help-button:hover { background: var(--panel); }
 }
 
+@media (max-height: 690px) and (min-width: 520px) and (max-width: 680px) and (min-aspect-ratio: 5/4) {
+  .experiment-steps { font-size: .73rem; }
+  .experiment-steps li { flex-direction: column; gap: 3px; text-align: center; }
+  .experiment-steps svg { width: 20px; height: 22px; }
+}
+
 @media (max-height: 570px) {
   .game { row-gap: 5px; }
   .game-details { gap: 8px; }
@@ -783,8 +789,8 @@ dialog::backdrop { background: #092721bf; }
   .help-button { min-height: 30px; font-size: .82rem; }
 }
 
-@media (max-height: 410px) and (max-width: 559px) {
-  .game { padding-block: 27px 9px; }
+@media (max-height: 500px) and (max-width: 519px) {
+  .game { padding-block: clamp(27px, 7.5dvh, 37px) 9px; }
   .game-heading { justify-self: center; margin-inline-end: 20px; }
   h1 { font-size: clamp(1.5rem, 7.4vw, 2.6rem); }
   .round-invitation { flex-wrap: nowrap; gap: 8px; }
