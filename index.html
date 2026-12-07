@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="theme-color" content="#fbf4e3">
   <meta name="description" content="Hatch twelve little worlds in an Evo Dish experiment.">
   <title>Hatch Your Luck Today</title>
@@ -11,10 +11,10 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <main class="game">
-    <h1>Hatch your <em>luck!</em></h1>
-    <p class="intro">Twelve eggs. Five seconds. What’ll hatch?</p>
-    <form class="round-layout" id="round-form">
+  <main>
+    <form class="game" id="round-form">
+      <h1>Hatch your <em>luck!</em></h1>
+      <p class="intro">Twelve eggs. Five seconds. What’ll hatch?</p>
       <div class="round-invitation">
         <label for="round-words">How do you feel today?</label>
         <input id="round-words" type="text" maxlength="96" placeholder="Say something, if you like…" autocomplete="off">
@@ -32,23 +32,30 @@
             <p id="tray-status" role="status"></p>
             <button type="submit" class="primary-button" id="hatch-button" disabled>Hatch ’em!</button>
             <p id="tray-hint" hidden>Pick an egg to peek inside.</p>
+            <noscript><p>Enable JavaScript to hatch and inspect your eggs.</p></noscript>
           </div>
           <ol class="egg-grid" id="egg-grid" aria-label="Twelve eggs"></ol>
         </div>
-        <noscript><p>Enable JavaScript to hatch and inspect your eggs.</p></noscript>
       </section>
+      <p class="experiment-description">A fortune teller powered by evolution. Discover your luck while contributing to a little experiment in artificial life.</p>
+      <button class="help-button" id="help-button" type="button" aria-haspopup="dialog" aria-controls="help-dialog">How it works</button>
     </form>
-    <p class="experiment-description">A fortune teller powered by evolution. Discover your luck while contributing to a little experiment in artificial life.</p>
-    <details class="round-notes">
-      <summary>How it works</summary>
-      <p>Watch for cracks. An egg that fades and tips over has gone extinct. One that stays sealed and keeps its color survived unhatched.</p>
-      <p>This preview uses sample outcomes inspired by <a href="https://rusticcampfire.github.io/petri-dish/">Evo Dish</a>. Every round draws a random code and adds your words when you enter something.</p>
-      <p class="round-code" id="round-code" hidden>
-        <span>Round code</span>
-        <code id="round-code-value"></code>
-      </p>
-    </details>
   </main>
+
+  <dialog class="round-notes" id="help-dialog" aria-labelledby="help-title">
+    <div class="dish-header">
+      <h2 id="help-title">How it works</h2>
+      <form method="dialog">
+        <button class="close-button" aria-label="Close help" value="close">×</button>
+      </form>
+    </div>
+    <p>Watch for cracks. An egg that fades and tips over has gone extinct. One that stays sealed and keeps its color survived unhatched.</p>
+    <p>This preview uses sample outcomes inspired by <a href="https://rusticcampfire.github.io/petri-dish/">Evo Dish</a>. Every round draws a random code and adds your words when you enter something.</p>
+    <p class="round-code" id="round-code" hidden>
+      <span>Round code</span>
+      <code id="round-code-value"></code>
+    </p>
+  </dialog>
 
   <template id="egg-template">
     <li>

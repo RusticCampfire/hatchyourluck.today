@@ -25,6 +25,8 @@ const trayStatus = document.querySelector("#tray-status");
 const trayHint = document.querySelector("#tray-hint");
 const eggTemplate = document.querySelector("#egg-template");
 const dialog = document.querySelector("#egg-dialog");
+const helpButton = document.querySelector("#help-button");
+const helpDialog = document.querySelector("#help-dialog");
 const dish = document.querySelector("#dish-canvas");
 const context = dish.getContext("2d");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
@@ -100,11 +102,6 @@ form.addEventListener("submit", async event => {
   roundCodeValue.textContent = currentSeed;
   roundCode.hidden = false;
   for (const card of eggCards) showEggState(card, "incubating");
-
-  const {top, bottom} = tray.getBoundingClientRect();
-  if (top < 0 || bottom > window.innerHeight) {
-    tray.scrollIntoView({block: "start", behavior: motionPreference.matches ? "auto" : "smooth"});
-  }
 
   for (const {state, index, atMs} of earlyReveals) {
     await waitUntil(startedAt + atMs);
@@ -185,11 +182,14 @@ eggCards.forEach((card, index) => {
 });
 
 dialog.addEventListener("close", () => cancelAnimationFrame(animationFrame));
-dialog.addEventListener("click", event => {
-  if (event.target === dialog) {
-    const {left, top, right, bottom} = dialog.getBoundingClientRect();
-    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
-  }
-});
+helpButton.addEventListener("click", () => helpDialog.showModal());
+
+for (const modal of [dialog, helpDialog]) {
+  modal.addEventListener("click", event => {
+    if (event.target !== modal) return;
+    const {left, top, right, bottom} = modal.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) modal.close();
+  });
+}
 
 hatchButton.disabled = false;
