@@ -1,3 +1,9 @@
+@property --rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0turn;
+}
+
 :root {
   color-scheme: light;
   --paper: #fbf4e3;
@@ -134,13 +140,29 @@ h1 em { color: #a64d37; }
 }
 
 .tray-clock {
+  --rim-stroke: clamp(4px, 1.15cqi, 6px);
   position: absolute;
   inset: 2.1%;
-  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
 .tray-clock::before {
+  position: absolute;
+  inset: calc(var(--rim-stroke) / -2);
+  border-radius: 50%;
+  background: conic-gradient(#ca723d 0turn var(--rim-angle), #9a6c4130 var(--rim-angle) 1turn);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--rim-stroke) - .6px), #000 calc(100% - var(--rim-stroke)));
+  content: "";
+}
+
+.tray-clock-dot {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.tray-clock-dot::before {
   position: absolute;
   top: 0;
   left: 50%;
@@ -153,7 +175,11 @@ h1 em { color: #a64d37; }
   content: "";
 }
 
-.tray[data-round="running"] .tray-clock { animation: follow-rim var(--round-duration) linear; }
+.tray[data-round="running"] .tray-clock,
+.tray[data-round="finished"] .tray-clock { visibility: visible; }
+.tray[data-round="running"] .tray-clock::before { animation: fill-rim var(--round-duration) linear both; }
+.tray[data-round="running"] .tray-clock-dot { visibility: visible; animation: follow-rim var(--round-duration) linear both; }
+.tray[data-round="finished"] .tray-clock::before { --rim-angle: 1turn; opacity: .8; }
 
 .tray-center {
   position: absolute;
@@ -247,7 +273,7 @@ h1 em { color: #a64d37; }
   opacity: .62;
   transform-origin: center;
   transform: rotate(48deg) scale(.88);
-  animation: cool-shell .7s ease-out;
+  animation: cool-shell var(--extinction-duration) ease-out;
 }
 .egg-card[data-state="hatched"] .egg-shell {
   z-index: 1;
@@ -341,11 +367,8 @@ h1 em { color: #a64d37; }
   to { filter: grayscale(1); opacity: .62; transform: rotate(48deg) scale(.88); }
 }
 
-@keyframes follow-rim {
-  0% { opacity: 0; transform: rotate(0); }
-  3%, 97% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(1turn); }
-}
+@keyframes fill-rim { from { --rim-angle: 0turn; } to { --rim-angle: 1turn; } }
+@keyframes follow-rim { from { transform: rotate(0); } to { transform: rotate(1turn); } }
 
 @keyframes result-arrives {
   0% { opacity: .4; transform: translate(-50%, -50%) scale(.92); }
@@ -353,13 +376,12 @@ h1 em { color: #a64d37; }
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
-.round-code {
+.round-notes .round-code {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  align-items: baseline;
   gap: 3px 8px;
-  max-width: min(100%, 530px);
-  margin: 5px 0 0;
+  margin: 10px 0 0;
   color: var(--muted);
   font-size: .77rem;
   line-height: 1.45;
@@ -403,7 +425,9 @@ dialog::backdrop { background: #1b3127ad; }
 .dish-caption { margin: 12px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .egg-shell, .egg-cap, .egg-sparks, .mini-dish, .tray-clock, .tray-center { animation: none !important; }
+  .egg-shell, .egg-cap, .egg-sparks, .mini-dish, .tray-center { animation: none !important; }
+  .tray[data-round="running"] .tray-clock::before { animation-timing-function: steps(5, end); }
+  .tray-clock-dot { display: none; }
   .primary-button { transition: none; }
   .primary-button:active:not(:disabled) { transform: none; }
 }

@@ -1,9 +1,10 @@
 import { EGG_COUNT, sampleRound, seededRandom } from "./sample-data.js";
 
-const ROUND_DURATION_MS = 8_000;
-const INCUBATION_MS = 3_000;
-const LAST_EARLY_REVEAL_MS = 7_300;
+const ROUND_DURATION_MS = 5_000;
+const INCUBATION_MS = 1_800;
 const CRACK_DURATION_MS = 400;
+const EXTINCTION_ANIMATION_MS = 700;
+const LAST_EARLY_REVEAL_MS = ROUND_DURATION_MS - EXTINCTION_ANIMATION_MS;
 const eggLabels = {
   sealed: "Sealed",
   incubating: "Incubating",
@@ -30,6 +31,7 @@ const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 
 tray.style.setProperty("--round-duration", `${ROUND_DURATION_MS}ms`);
 tray.style.setProperty("--crack-duration", `${CRACK_DURATION_MS}ms`);
+tray.style.setProperty("--extinction-duration", `${EXTINCTION_ANIMATION_MS}ms`);
 
 const eggCards = Array.from({length: EGG_COUNT}, (_, index) => {
   const item = eggTemplate.content.firstElementChild.cloneNode(true);

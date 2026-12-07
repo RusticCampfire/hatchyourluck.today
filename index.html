@@ -13,7 +13,7 @@
 <body>
   <main class="game">
     <h1>Hatch your <em>luck!</em></h1>
-    <p class="intro">Twelve eggs. Eight seconds. What’ll hatch?</p>
+    <p class="intro">Twelve eggs. Five seconds. What’ll hatch?</p>
     <form class="round-layout" id="round-form">
       <div class="round-invitation">
         <label for="round-words">How do you feel today?</label>
@@ -21,7 +21,7 @@
       </div>
       <section class="tray" id="tray" aria-label="Egg tray">
         <div class="tray-dish">
-          <span class="tray-clock" aria-hidden="true"></span>
+          <span class="tray-clock" aria-hidden="true"><span class="tray-clock-dot"></span></span>
           <div class="tray-center">
             <p id="tray-status" role="status"></p>
             <button type="submit" class="primary-button" id="hatch-button" disabled>Hatch ’em!</button>
@@ -31,16 +31,16 @@
         </div>
         <noscript><p>Enable JavaScript to hatch and inspect your eggs.</p></noscript>
       </section>
-      <p class="round-code" id="round-code" hidden>
-        <span>Round code</span>
-        <code id="round-code-value"></code>
-      </p>
     </form>
     <p class="experiment-description">A fortune teller powered by evolution. Discover your luck while contributing to a little experiment in artificial life.</p>
     <details class="round-notes">
       <summary>How it works</summary>
       <p>Watch for cracks. An egg that fades and tips over has gone extinct. One that stays sealed and keeps its color survived unhatched.</p>
       <p>This preview uses sample outcomes inspired by <a href="https://rusticcampfire.github.io/petri-dish/">Evo Dish</a>. Every round draws a random code and adds your words when you enter something.</p>
+      <p class="round-code" id="round-code" hidden>
+        <span>Round code</span>
+        <code id="round-code-value"></code>
+      </p>
     </details>
   </main>
 
