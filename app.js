@@ -1,5 +1,15 @@
 import { EGG_COUNT, referenceScores, sampleRound, seededRandom } from "./sample-data.js";
 
+const ROUND_DURATION_MS = 8_000;
+const INCUBATION_MS = 3_000;
+const LAST_EARLY_REVEAL_MS = 7_300;
+const eggLabels = {
+  incubating: "Incubating",
+  hatched: "Hatched",
+  unhatched: "Unhatched",
+  extinct: "Extinct",
+};
+
 const form = document.querySelector("#round-form");
 const seedInput = document.querySelector("#seed");
 const hatchButton = document.querySelector("#hatch-button");
@@ -9,6 +19,7 @@ const trayStatus = document.querySelector("#tray-status");
 const count = document.querySelector("#hatched-count");
 const progress = document.querySelector("#hatch-progress");
 const resultMessage = document.querySelector("#result-message");
+const outcomeBreakdown = document.querySelector("#outcome-breakdown");
 const playedSeed = document.querySelector("#played-seed");
 const seedResult = document.querySelector("#seed-result");
 const eggTemplate = document.querySelector("#egg-template");
@@ -33,15 +44,26 @@ let outcomes = [];
 let currentSeed = "";
 let animationFrame;
 
-function showEggState(card, state, label, revealed) {
+function showEggState(card, state, canInspect = false) {
+  const label = eggLabels[state];
   card.button.dataset.state = state;
   card.status.textContent = label;
-  card.button.disabled = !revealed;
-  if (revealed) {
+  card.button.disabled = !canInspect;
+  if (canInspect) {
     card.button.setAttribute("aria-label", `${card.name}, ${label.toLowerCase()}. Inspect outcome.`);
   } else {
     card.button.removeAttribute("aria-label");
   }
+}
+
+function stateForOutcome({hatched, population}) {
+  if (population === 0) return "extinct";
+  return hatched ? "hatched" : "unhatched";
+}
+
+function waitUntil(deadline) {
+  const delay = Math.max(0, Math.ceil(deadline - performance.now()));
+  return new Promise(resolve => setTimeout(resolve, delay));
 }
 
 function randomSeed() {
@@ -53,28 +75,49 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
   if (hatchButton.disabled) return;
 
+  const startedAt = performance.now();
   currentSeed = seedInput.value.trim() || randomSeed();
   outcomes = sampleRound(currentSeed);
+  const states = outcomes.map(stateForOutcome);
+  const randomTiming = seededRandom(`${currentSeed}-reveal-timing`);
+  const earlyReveals = states.map((state, index) => ({
+    state,
+    index,
+    atMs: INCUBATION_MS + Math.round(randomTiming() * (LAST_EARLY_REVEAL_MS - INCUBATION_MS)),
+  })).filter(({state}) => state !== "unhatched").sort((first, second) => first.atMs - second.atMs);
+
   hatchButton.disabled = true;
   hatchLabel.textContent = "Hatching…";
   trayStatus.textContent = "Hatching your eggs";
-  resultMessage.textContent = "Revealing the sample outcomes.";
+  resultMessage.textContent = "Your hatch count appears when the round ends.";
+  outcomeBreakdown.hidden = true;
   playedSeed.hidden = true;
-  count.textContent = "0";
+  count.textContent = "—";
   progress.value = 0;
-  for (const card of eggCards) showEggState(card, "incubating", "Incubating", false);
+  for (const card of eggCards) showEggState(card, "incubating");
 
-  let hatched = 0;
-  for (const [index, outcome] of outcomes.entries()) {
-    if (!motionPreference.matches) {
-      await new Promise(resolve => setTimeout(resolve, index === 0 ? 410 : 165));
-    }
-    if (outcome.hatched) hatched++;
-    showEggState(eggCards[index], outcome.hatched ? "hatched" : "dormant", outcome.hatched ? "Hatched" : "Dormant", true);
-    count.textContent = String(hatched);
-    progress.value = hatched;
+  const {top, bottom} = tray.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) {
+    tray.scrollIntoView({block: "start", behavior: motionPreference.matches ? "auto" : "smooth"});
   }
 
+  for (const {state, index, atMs} of earlyReveals) {
+    await waitUntil(startedAt + atMs);
+    showEggState(eggCards[index], state);
+  }
+
+  await waitUntil(startedAt + ROUND_DURATION_MS);
+  const totals = {hatched: 0, unhatched: 0, extinct: 0};
+  for (const [index, state] of states.entries()) {
+    totals[state]++;
+    showEggState(eggCards[index], state, true);
+  }
+
+  const {hatched, unhatched, extinct} = totals;
+  count.textContent = String(hatched);
+  progress.value = hatched;
+  outcomeBreakdown.textContent = `${unhatched} unhatched · ${extinct} extinct`;
+  outcomeBreakdown.hidden = false;
   const lowerRounds = referenceScores.filter(score => score < hatched).length;
   resultMessage.textContent = `More hatches than ${lowerRounds} of ${referenceScores.length} sample rounds.`;
   trayStatus.textContent = `${hatched} of ${EGG_COUNT} hatched. Select an egg to inspect it.`;
@@ -86,7 +129,7 @@ form.addEventListener("submit", async event => {
 
 function openDish(outcome, eggName) {
   document.querySelector("#dish-title").textContent = eggName;
-  document.querySelector("#dish-state").textContent = outcome.hatched ? "Hatched" : "Dormant";
+  document.querySelector("#dish-state").textContent = eggLabels[stateForOutcome(outcome)];
   document.querySelector("#dish-population").textContent = String(outcome.population);
   document.querySelector("#dish-efficiency").textContent = `${Math.round(outcome.efficiency * 100)}%`;
   dish.setAttribute("aria-label", outcome.population ? "Illustrative view of a sample population" : "Illustrative view of an empty dish");

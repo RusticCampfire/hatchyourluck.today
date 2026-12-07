@@ -132,6 +132,7 @@ h1 em { display: block; color: var(--leaf); font-weight: 400; }
 }
 
 .panel { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+.tray { scroll-margin-top: 16px; }
 .tray-header, .result-header { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
 .tray-header h2, .result-header h2, .dish-header h2 { font: 400 1.78rem/1.05 var(--serif); letter-spacing: -.045em; margin: 0; }
 .tray-header p { color: var(--muted); font-size: .76rem; margin: 0; text-align: right; }
@@ -159,6 +160,7 @@ h1 em { display: block; color: var(--leaf); font-weight: 400; }
 .egg-shell {
   --shell: #d8bf99;
   display: block;
+  grid-area: 1 / 1;
   width: 36px;
   height: 48px;
   border: 1px solid #a48d6738;
@@ -177,15 +179,29 @@ h1 em { display: block; color: var(--leaf); font-weight: 400; }
 .egg-grid li:nth-child(7n) .egg-shell { --shell: #b7bfcc; }
 .egg-name { font-weight: 680; font-size: .76rem; line-height: 1.1; }
 .egg-status { color: var(--muted); font-size: .69rem; line-height: 1.15; }
-.egg-card[data-state="incubating"] .egg-shell { animation: wobble .62s ease-in-out infinite; }
-.egg-grid li:nth-child(odd) .egg-card[data-state="incubating"] .egg-shell { animation-delay: .17s; }
-.egg-card[data-state="dormant"] .egg-shell { filter: saturate(.53); }
+.egg-card[data-state="incubating"] .egg-shell { animation: wobble 1.8s ease-in-out infinite; }
+.egg-grid li:nth-child(odd) .egg-card[data-state="incubating"] .egg-shell { animation-delay: -.55s; }
+.egg-grid li:nth-child(3n) .egg-card[data-state="incubating"] .egg-shell { animation-duration: 2.4s; }
+.egg-card[data-state="unhatched"] { border-color: #e4d8c0; background: #f7f0e2; }
+.egg-card[data-state="extinct"] { border-color: #d6d9d3; background: #eeefea; }
+.egg-card[data-state="extinct"] .egg-shell {
+  filter: grayscale(1);
+  opacity: .67;
+  animation: cool-shell .7s ease-out;
+}
+.egg-card[data-state="extinct"] .egg-status { color: #565c57; }
 .egg-card[data-state="hatched"] { border-color: #d2dfc8; background: #eff4e8; }
-.egg-card[data-state="hatched"] .egg-shell { display: none; }
+.egg-card[data-state="hatched"] .egg-shell {
+  z-index: 1;
+  clip-path: polygon(0 53%, 17% 62%, 32% 46%, 49% 60%, 66% 45%, 83% 63%, 100% 52%, 100% 100%, 0 100%);
+  transform: translateY(6px);
+  animation: open-shell .36s ease-out;
+}
 
 .mini-dish {
   position: relative;
   display: none;
+  grid-area: 1 / 1;
   width: 50px;
   height: 50px;
   border: 2px solid #92a887;
@@ -194,7 +210,11 @@ h1 em { display: block; color: var(--leaf); font-weight: 400; }
   box-shadow: inset 0 0 0 2px #edf5e6;
 }
 
-.egg-card[data-state="hatched"] .mini-dish { display: block; animation: emerge .34s cubic-bezier(.15, .76, .25, 1.34); }
+.egg-card[data-state="hatched"] .mini-dish {
+  display: block;
+  transform: translateY(-5px);
+  animation: emerge .36s cubic-bezier(.15, .76, .25, 1.34);
+}
 .mini-dish i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #537751; box-shadow: inset 0 0 0 1px #416448; }
 .mini-dish i:nth-child(1) { top: 10px; left: 18px; }
 .mini-dish i:nth-child(2) { top: 21px; left: 28px; }
@@ -209,8 +229,18 @@ h1 em { display: block; color: var(--leaf); font-weight: 400; }
 }
 
 @keyframes emerge {
-  from { opacity: .25; transform: scale(.65) rotate(-8deg); }
-  to { opacity: 1; transform: scale(1) rotate(0); }
+  from { opacity: .25; transform: translateY(5px) scale(.65) rotate(-8deg); }
+  to { opacity: 1; transform: translateY(-5px) scale(1) rotate(0); }
+}
+
+@keyframes open-shell {
+  from { transform: translateY(0) rotate(-3deg); }
+  to { transform: translateY(6px) rotate(0); }
+}
+
+@keyframes cool-shell {
+  from { filter: grayscale(0); opacity: 1; }
+  to { filter: grayscale(1); opacity: .67; }
 }
 
 .result { background: #ebefe2; }
@@ -236,6 +266,7 @@ progress {
 progress::-webkit-progress-bar { background: #d6dfcd; }
 progress::-webkit-progress-value { background: var(--forest); }
 progress::-moz-progress-bar { background: var(--forest); }
+.outcome-breakdown { margin: 8px 0 0; color: var(--muted); font-size: .76rem; font-weight: 650; }
 .result-message { min-height: 2.45em; margin: 12px 0 9px; font-size: .8rem; line-height: 1.45; color: var(--muted); }
 .reference { margin: 0; border-top: 1px solid #cbd6c2; }
 .reference div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 9px; font-size: .76rem; }

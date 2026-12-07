@@ -66,6 +66,7 @@
         </div>
         <p class="result-unit">Eggs hatched</p>
         <progress id="hatch-progress" value="0" max="12" aria-label="Eggs hatched"></progress>
+        <p class="outcome-breakdown" id="outcome-breakdown" hidden></p>
         <p class="result-message" id="result-message">Start hatching to compare your round.</p>
         <dl class="reference">
           <div>
@@ -82,8 +83,8 @@
 
     <details class="how-it-works" id="how-it-works">
       <summary>How it works</summary>
-      <p>Each egg represents a population. This preview draws twelve stored sample outcomes. The same seed gives you the same eggs in the same order.</p>
-      <p>Your hatch count is compared with 96 sample rounds. Select a revealed egg to inspect its outcome and open an illustrative Evo Dish view.</p>
+      <p>Each egg represents a population. It can hatch or go extinct during the eight-second round. An egg that stays sealed and keeps its color represents a population that survived unhatched.</p>
+      <p>The same seed repeats the preview’s sample outcomes and timing. After the round, inspect any dish and compare your hatch count with 96 sample rounds.</p>
     </details>
 
     <footer class="site-footer">
