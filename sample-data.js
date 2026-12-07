@@ -43,7 +43,3 @@ export function sampleRound(seed) {
   }
   return pool.slice(0, EGG_COUNT);
 }
-
-export const referenceScores = Array.from({length: 96}, (_, index) =>
-  sampleRound(`reference-${index + 1}`).filter(egg => egg.hatched).length,
-);
