@@ -3,9 +3,11 @@ import { EGG_COUNT, sampleRound, seededRandom } from "./sample-data.js";
 const ROUND_DURATION_MS = 8_000;
 const INCUBATION_MS = 3_000;
 const LAST_EARLY_REVEAL_MS = 7_300;
+const CRACK_DURATION_MS = 400;
 const eggLabels = {
   sealed: "Sealed",
   incubating: "Incubating",
+  cracking: "Cracking",
   hatched: "Hatched",
   unhatched: "Unhatched",
   extinct: "Extinct",
@@ -14,7 +16,6 @@ const eggLabels = {
 const form = document.querySelector("#round-form");
 const seedInput = document.querySelector("#seed");
 const hatchButton = document.querySelector("#hatch-button");
-const hatchLabel = document.querySelector("#hatch-label");
 const tray = document.querySelector("#tray");
 const eggGrid = document.querySelector("#egg-grid");
 const trayStatus = document.querySelector("#tray-status");
@@ -24,6 +25,9 @@ const dialog = document.querySelector("#egg-dialog");
 const dish = document.querySelector("#dish-canvas");
 const context = dish.getContext("2d");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+
+tray.style.setProperty("--round-duration", `${ROUND_DURATION_MS}ms`);
+tray.style.setProperty("--crack-duration", `${CRACK_DURATION_MS}ms`);
 
 const eggCards = Array.from({length: EGG_COUNT}, (_, index) => {
   const item = eggTemplate.content.firstElementChild.cloneNode(true);
@@ -73,15 +77,19 @@ form.addEventListener("submit", async event => {
   outcomes = sampleRound(currentSeed);
   const states = outcomes.map(stateForOutcome);
   const randomTiming = seededRandom(`${currentSeed}-reveal-timing`);
-  const earlyReveals = states.map((state, index) => ({
-    state,
-    index,
-    atMs: INCUBATION_MS + Math.round(randomTiming() * (LAST_EARLY_REVEAL_MS - INCUBATION_MS)),
-  })).filter(({state}) => state !== "unhatched").sort((first, second) => first.atMs - second.atMs);
+  const earlyReveals = states.flatMap((state, index) => {
+    const atMs = INCUBATION_MS + Math.round(randomTiming() * (LAST_EARLY_REVEAL_MS - INCUBATION_MS));
+    if (state === "unhatched") return [];
+
+    const reveal = {state, index, atMs};
+    return state === "hatched"
+      ? [{state: "cracking", index, atMs: atMs - CRACK_DURATION_MS}, reveal]
+      : [reveal];
+  }).sort((first, second) => first.atMs - second.atMs);
 
   hatchButton.disabled = true;
-  hatchLabel.textContent = "Hatching…";
-  trayStatus.textContent = "Incubating…";
+  tray.dataset.round = "running";
+  trayStatus.textContent = "Something’s stirring…";
   trayHint.hidden = true;
   for (const card of eggCards) showEggState(card, "incubating");
 
@@ -103,7 +111,8 @@ form.addEventListener("submit", async event => {
   const hatched = states.filter(state => state === "hatched").length;
   trayStatus.textContent = `${hatched} of ${EGG_COUNT} hatched`;
   trayHint.hidden = false;
-  hatchLabel.textContent = "Hatch again";
+  tray.dataset.round = "finished";
+  hatchButton.textContent = "Hatch again";
   hatchButton.disabled = false;
 });
 
@@ -175,6 +184,4 @@ dialog.addEventListener("click", event => {
   }
 });
 
-document.querySelector("#how-link").addEventListener("click", () => {
-  document.querySelector("#how-it-works").open = true;
-});
+hatchButton.disabled = false;

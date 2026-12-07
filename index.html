@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f4ea">
+  <meta name="theme-color" content="#fbf4e3">
   <meta name="description" content="Hatch twelve little worlds in an Evo Dish experiment.">
   <title>Hatch Your Luck Today</title>
   <link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
@@ -11,58 +11,30 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="frame header-inner">
-      <a class="brand" href="./">
-        <img src="./favicon.png" width="32" height="32" alt="">
-        <span>Hatch Your Luck</span>
-      </a>
-      <nav aria-label="Site">
-        <a href="#how-it-works" id="how-link">How it works</a>
-        <a class="engine-link" href="https://rusticcampfire.github.io/petri-dish/">Evo Dish <span aria-hidden="true">↗</span></a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="frame">
-    <div class="round-layout" id="round">
-      <section class="round-entry" aria-labelledby="page-title">
-        <p class="eyebrow">An Evo Dish experiment</p>
-        <h1 id="page-title">Hatch your <em>luck.</em></h1>
-        <p class="intro">Twelve little worlds. How many will come alive?</p>
-        <form id="round-form">
-          <button type="submit" class="primary-button" id="hatch-button">
-            <span id="hatch-label">Start hatching</span><span aria-hidden="true">→</span>
-          </button>
-          <div class="seed-field">
-            <label for="seed">Round seed <span>(optional)</span></label>
-            <input id="seed" name="seed" type="text" maxlength="96" placeholder="Random if blank" autocomplete="off">
-          </div>
-        </form>
-      </section>
-
+  <main class="game">
+    <h1>Hatch your <em>luck!</em></h1>
+    <p class="intro">Twelve eggs. Eight seconds. What’ll hatch?</p>
+    <form class="round-layout" id="round-form">
       <section class="tray" id="tray" aria-label="Egg tray">
         <div class="tray-dish">
+          <span class="tray-clock" aria-hidden="true"></span>
           <div class="tray-center">
             <p id="tray-status" role="status"></p>
-            <p id="tray-hint" hidden>Select an egg to inspect it.</p>
+            <button type="submit" class="primary-button" id="hatch-button" disabled>Hatch ’em!</button>
+            <p id="tray-hint" hidden>Pick an egg to peek inside.</p>
           </div>
           <ol class="egg-grid" id="egg-grid" aria-label="Twelve eggs"></ol>
         </div>
         <noscript><p>Enable JavaScript to hatch and inspect your eggs.</p></noscript>
       </section>
-    </div>
-
-    <details class="how-it-works" id="how-it-works">
-      <summary>How it works</summary>
-      <p>Each egg represents a population. It can hatch or go extinct during the eight-second round. An egg that stays sealed and keeps its color represents a population that survived unhatched.</p>
-      <p>The preview uses sample outcomes. Enter the same seed to repeat a round and its timing. After the round, select any egg to inspect its dish.</p>
-    </details>
-
-    <footer class="site-footer">
-      <span>Rustic Campfire</span>
-      <a href="https://rusticcampfire.github.io/petri-dish/">Evo Dish</a>
-    </footer>
+      <details class="round-notes">
+        <summary>Rules &amp; seeds</summary>
+        <p>Watch for cracks. An egg that fades and tips over has gone extinct. One that stays sealed and keeps its color survived unhatched.</p>
+        <p>This preview uses sample outcomes inspired by <a href="https://rusticcampfire.github.io/petri-dish/">Evo Dish</a>. Use the same seed to replay a round.</p>
+        <label for="seed">Round seed (optional)</label>
+        <input id="seed" name="seed" type="text" maxlength="96" placeholder="Random if blank" autocomplete="off">
+      </details>
+    </form>
   </main>
 
   <template id="egg-template">
@@ -71,6 +43,8 @@
         <span class="egg-art" aria-hidden="true">
           <span class="egg-shell"></span>
           <span class="mini-dish"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="egg-cap"></span>
+          <span class="egg-sparks"></span>
         </span>
       </button>
     </li>
